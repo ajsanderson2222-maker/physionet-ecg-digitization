@@ -1,0 +1,61 @@
+# Data (too large for git)
+data/train/
+data/test/
+*.png
+*.jpg
+*.jpeg
+*.csv
+!requirements.txt
+
+# Model checkpoints
+models/*.pth
+models/*.h5
+models/*.ckpt
+models/*.pt
+
+# Outputs
+outputs/
+experiments/results/*.png
+experiments/results/*.pdf
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# Environment
+.env
+.env.local
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# System
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints
+*.ipynb_checkpoints/
+
+# Competition specific
+physio-v2-2-public.ipynb
+
+# Temporary files
+*.log
+*.tmp
