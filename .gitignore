@@ -1,10 +1,12 @@
 # Data (too large for git)
-data/train/
-data/test/
+data/
+train/
+test/
 *.png
 *.jpg
 *.jpeg
 *.csv
+*.pkl
 !requirements.txt
 
 # Model checkpoints
@@ -12,9 +14,16 @@ models/*.pth
 models/*.h5
 models/*.ckpt
 models/*.pt
+models/models/
+
+# Inference and training results
+models/inference_results*/
+models/stage*_results*/
+models/*_output/
 
 # Outputs
 outputs/
+opus/
 experiments/results/*.png
 experiments/results/*.pdf
 
