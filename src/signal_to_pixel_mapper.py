@@ -104,28 +104,45 @@ class SignalToPixelMapper:
             # Time array for valid samples
             time_array = np.arange(len(signal_mv)) / sample_rate
         else:
-            # Rows 0-2: Extract the 2.5s segment for this lead
-            # CSV structure: 4 segments of 2.5s each (2562-2563 samples)
-            # Remove NaN values first, then take only 2.5s worth
-            valid_mask = ~np.isnan(signal_mv)
-            signal_mv = signal_mv[valid_mask]
+            # Rows 0-2: Extract the 2.5s segment for this lead based on column
+            #
+            # CSV structure: Different leads recorded in different time segments
+            # Column 0 leads (I, II, III):     samples 0-2562     (CSV seconds 0.0-2.5)
+            # Column 1 leads (aVR, aVL, aVF):  samples 2563-5125  (CSV seconds 2.5-5.0)
+            # Column 2 leads (V1, V2, V3):     samples 5126-7688  (CSV seconds 5.0-7.5)
+            # Column 3 leads (V4, V5, V6):     samples 7689-10251 (CSV seconds 7.5-10.0)
+            #
+            # CRITICAL: Extract based on column FIRST, then filter NaNs
+            # (old code removed NaNs first, causing time misalignment)
 
-            # Limit to 2.5 seconds (2563 samples max)
-            samples_per_segment = int(self.SEGMENT_DURATION * sample_rate) + 1
-            signal_mv = signal_mv[:samples_per_segment]
+            samples_per_segment = int(self.SEGMENT_DURATION * sample_rate) + 1  # 2563
+            segment_start = col * samples_per_segment
+            segment_end = segment_start + samples_per_segment
+
+            # Extract the specific time segment (KEEP NaNs for now)
+            if segment_end <= len(signal_mv):
+                signal_segment = signal_mv[segment_start:segment_end]
+            else:
+                # Handle edge case where CSV is shorter than expected
+                signal_segment = signal_mv[segment_start:]
+                # Pad with NaNs if needed
+                if len(signal_segment) < samples_per_segment:
+                    pad_length = samples_per_segment - len(signal_segment)
+                    signal_segment = np.pad(signal_segment, (0, pad_length),
+                                          constant_values=np.nan)
 
             duration = self.SEGMENT_DURATION
             col_width = self.img_w / self.NUM_COLS
             x_start = col * col_width
             x_end = (col + 1) * col_width
 
-            # Time array
-            time_array = np.arange(len(signal_mv)) / sample_rate
+            # Time array for this segment (0-2.5s within this column)
+            time_array = np.arange(len(signal_segment)) / sample_rate
 
-        # Filter signal to duration
+        # Filter to exact duration (safety check)
         mask = time_array < duration
         time_array = time_array[mask]
-        signal_mv = signal_mv[mask]
+        signal_mv = signal_segment[mask] if not is_rhythm_strip else signal_mv[mask]
 
         # Convert time to X-position
         x_positions = x_start + (time_array / duration) * (x_end - x_start)
